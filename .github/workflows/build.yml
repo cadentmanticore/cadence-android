@@ -1,0 +1,110 @@
+name: Build Cadence APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Build variant"
+        type: choice
+        default: debug
+        options:
+          - debug
+          - release
+          - both
+      run_tests:
+        description: "Run unit tests"
+        type: boolean
+        default: false
+      run_lint:
+        description: "Run Android lint"
+        type: boolean
+        default: false
+      minify:
+        description: "Enable R8 minify for release"
+        type: boolean
+        default: false
+      retention_days:
+        description: "Artifact retention days (1-90)"
+        type: string
+        default: "14"
+
+concurrency:
+  group: cadence-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ github.event.inputs.variant || 'debug' }} APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9 (cached)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Print tool versions
+        run: |
+          java -version
+          gradle --version
+
+      - name: Build debug APK
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.variant == 'debug' || github.event.inputs.variant == 'both' }}
+        run: gradle assembleDebug --stacktrace --build-cache
+
+      - name: Build release APK
+        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.variant == 'release' || github.event.inputs.variant == 'both') }}
+        run: gradle assembleRelease --stacktrace --build-cache -PminifyEnabled=${{ github.event.inputs.minify }}
+
+      - name: Run unit tests
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.run_tests == 'true' }}
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Run Android lint
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.run_lint == 'true' }}
+        run: gradle lintDebug --stacktrace
+
+      - name: Upload debug APK
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.variant == 'debug' || github.event.inputs.variant == 'both' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadence-debug-${{ github.run_number }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.retention_days || 14 }}
+
+      - name: Upload release APK
+        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.variant == 'release' || github.event.inputs.variant == 'both') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadence-release-${{ github.run_number }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.retention_days || 14 }}
+
+      - name: Job summary
+        if: always()
+        run: |
+          echo "### Cadence Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Trigger: \`${{ github.event_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- Commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- Variant: \`${{ github.event.inputs.variant || 'debug' }}\`" >> $GITHUB_STEP_SUMMARY
+          find app/build/outputs/apk -name '*.apk' -exec ls -lh {} + >> $GITHUB_STEP_SUMMARY || true
