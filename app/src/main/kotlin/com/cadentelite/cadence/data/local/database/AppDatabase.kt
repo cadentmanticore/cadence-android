@@ -23,7 +23,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         EnrichmentCacheEntity::class,
         LyricsCacheEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -133,13 +133,22 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Lets favorites, playlists and history hold online tracks, and adds genres. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `tracks` ADD COLUMN `source` TEXT NOT NULL DEFAULT 'local'")
+                db.execSQL("ALTER TABLE `tracks` ADD COLUMN `externalId` TEXT")
+                db.execSQL("ALTER TABLE `tracks` ADD COLUMN `genre` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(
                 context,
                 AppDatabase::class.java,
                 "cadence.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

@@ -74,6 +74,25 @@ class MediaStoreSource(
                 )
             }
         }
-        result
+        val genres = queryGenres()
+        if (genres.isEmpty()) result else result.map { it.copy(genre = genres[it.id].orEmpty()) }
     }
+
+    /** Genre membership lives in a separate MediaStore table on API 27-29. */
+    private fun queryGenres(): Map<Long, String> = runCatching {
+        val out = HashMap<Long, String>()
+        context.contentResolver.query(
+            MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Audio.Genres._ID, MediaStore.Audio.Genres.NAME), null, null, null,
+        )?.use { genres ->
+            while (genres.moveToNext()) {
+                val name = genres.getString(1)?.takeIf { it.isNotBlank() } ?: continue
+                context.contentResolver.query(
+                    MediaStore.Audio.Genres.Members.getContentUri("external", genres.getLong(0)),
+                    arrayOf(MediaStore.Audio.Genres.Members.AUDIO_ID), null, null, null,
+                )?.use { members -> while (members.moveToNext()) out[members.getLong(0)] = name }
+            }
+        }
+        out
+    }.getOrDefault(emptyMap())
 }

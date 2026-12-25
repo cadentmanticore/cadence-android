@@ -15,5 +15,8 @@ data class TrackEntity(
     val trackNumber: Int,
     val dateAdded: Long,
     val filePath: String,
-    val artworkUri: String?
+    val artworkUri: String?,
+    @androidx.room.ColumnInfo(defaultValue = "local") val source: String = "local",
+    val externalId: String? = null,
+    @androidx.room.ColumnInfo(defaultValue = "") val genre: String = "",
 )

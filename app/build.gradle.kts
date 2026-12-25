@@ -14,15 +14,14 @@ android {
         applicationId = "com.cadentelite.cadence"
         minSdk = 27
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled =
-                (project.findProperty("minifyEnabled") as String?)
-                    ?.toBoolean() ?: false
+            isMinifyEnabled = true
+            isShrinkResources = true
 
             signingConfig = signingConfigs.getByName("debug")
 
@@ -72,6 +71,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
 
     implementation(libs.androidx.media3.exoplayer)
+    implementation("androidx.media3:media3-exoplayer-hls:1.5.1")
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    testImplementation("junit:junit:4.13.2")
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.common)
 
@@ -80,7 +84,6 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.coil.compose)
 
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)

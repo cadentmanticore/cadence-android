@@ -1,49 +1,107 @@
-// FILE: app/src/main/kotlin/com/cadentelite/cadence/MainActivity.kt
-// PURPOSE: Creates the application container and launches the app navigation host with that container.
-
 package com.cadentelite.cadence
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.view.WindowManager
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.SideEffect
-import androidx.core.view.WindowCompat
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.cadentelite.cadence.core.designsystem.CadenceTheme
-import com.cadentelite.cadence.data.local.datastore.ThemeSettings
-import com.cadentelite.cadence.navigation.CadenceNavHost
+import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
+import com.cadentelite.cadence.core.permissions.hasAudioPermission
+import com.cadentelite.cadence.settings.Themes
+import com.cadentelite.cadence.ui.CadenceRoot
+import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+    private val locked = mutableStateOf(false)
+    private val route = mutableStateOf<String?>(null)
+    private var leftAt = 0L
+    private val container get() = (application as CadenceApp).container
+
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Cadence)
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
-        val container = (application as CadenceApp).container
-
+        route.value = intent?.getStringExtra("open")
+        locked.value = container.settings.value.privacy.appLock
+        container.player.connect()
         setContent {
-            val settings by container.settingsDataStore.settings.collectAsState(
-                initial = ThemeSettings()
-            )
-
+            val settings by container.settings.flow.collectAsState()
             val systemDark = isSystemInDarkTheme()
-            val dark = when (settings.themeMode) {
-                com.cadentelite.cadence.data.local.datastore.ThemeMode.SYSTEM -> systemDark
-                com.cadentelite.cadence.data.local.datastore.ThemeMode.LIGHT -> false
-                com.cadentelite.cadence.data.local.datastore.ThemeMode.DARK -> true
+            val theme = Themes.resolve(settings, systemDark)
+            LaunchedEffect(theme.dark, systemDark, settings.scope.systemBars) {
+                val dark = if (settings.scope.systemBars) theme.dark else systemDark
+                val clear = android.graphics.Color.TRANSPARENT
+                val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+                enableEdgeToEdge(style, style)
             }
-            SideEffect {
-                WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !dark
-                    isAppearanceLightNavigationBars = !dark
-                }
+            LaunchedEffect(settings.privacy.secureScreen) {
+                if (settings.privacy.secureScreen) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
-            CadenceTheme(settings = settings) {
-                CadenceNavHost(container)
-            }
+            CadenceRoot(container, settings, theme, locked.value, ::unlock, route)
         }
+        if (locked.value) unlock()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        route.value = intent.getStringExtra("open")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (container.settings.value.privacy.appLock && leftAt > 0 && android.os.SystemClock.elapsedRealtime() - leftAt > 30_000) {
+            locked.value = true
+            unlock()
+        }
+        syncLibrary()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) leftAt = android.os.SystemClock.elapsedRealtime()
+    }
+
+    fun syncLibrary() {
+        if (hasAudioPermission(this)) lifecycleScope.launch { container.libraryRepository.syncLibrary() }
+    }
+
+    /** Biometric or device PIN. If the device has neither, the lock cannot protect anything, so let the user in. */
+    private fun unlock() {
+        val manager = BiometricManager.from(this)
+        val strong = BiometricManager.Authenticators.BIOMETRIC_WEAK
+        val keyguard = getSystemService(android.app.KeyguardManager::class.java)
+        if (!keyguard.isDeviceSecure) {
+            locked.value = false
+            return
+        }
+        val prompt = BiometricPrompt(
+            this, ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    locked.value = false
+                }
+            },
+        )
+        val info = BiometricPrompt.PromptInfo.Builder().setTitle("Unlock Cadence")
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            info.setAllowedAuthenticators(strong or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+        } else if (manager.canAuthenticate(strong) == BiometricManager.BIOMETRIC_SUCCESS) {
+            @Suppress("DEPRECATION")
+            info.setDeviceCredentialAllowed(true)
+        } else {
+            @Suppress("DEPRECATION")
+            info.setDeviceCredentialAllowed(true)
+        }
+        prompt.authenticate(info.build())
     }
 }

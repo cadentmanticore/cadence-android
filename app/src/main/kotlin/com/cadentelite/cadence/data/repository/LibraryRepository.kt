@@ -105,6 +105,9 @@ class LibraryRepository(
         trackNumber = trackNumber,
         dateAdded = dateAdded,
         filePath = filePath,
-        artworkUri = artworkUri
+        artworkUri = artworkUri,
+        source = source,
+        externalId = externalId,
+        genre = genre
     )
 }

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface CadenceDao {
 
-    @Query("SELECT * FROM tracks ORDER BY title COLLATE NOCASE ASC")
+    @Query("SELECT * FROM tracks WHERE source = 'local' ORDER BY title COLLATE NOCASE ASC")
     fun observeTracks(): Flow<List<TrackEntity>>
 
     @Query("SELECT * FROM albums ORDER BY name COLLATE NOCASE ASC")
@@ -24,10 +24,10 @@ interface CadenceDao {
     @Query("SELECT * FROM artists ORDER BY name COLLATE NOCASE ASC")
     fun observeArtists(): Flow<List<ArtistEntity>>
 
-    @Query("SELECT id FROM tracks")
+    @Query("SELECT id FROM tracks WHERE source = 'local'")
     suspend fun getAllTrackIds(): List<Long>
 
-    @Query("SELECT id, dateAdded FROM tracks")
+    @Query("SELECT id, dateAdded FROM tracks WHERE source = 'local'")
     suspend fun getTrackFingerprints(): List<TrackFingerprint>
 
     @Upsert
@@ -51,7 +51,7 @@ interface CadenceDao {
     @Query("""
         SELECT tracks.* FROM tracks
         INNER JOIN tracks_fts ON tracks.id = tracks_fts.rowid
-        WHERE tracks_fts MATCH :query
+        WHERE tracks_fts MATCH :query AND tracks.source = 'local'
         ORDER BY tracks.title COLLATE NOCASE ASC
         LIMIT 200
     """)
@@ -69,6 +69,16 @@ interface CadenceDao {
         clearArtists()
         upsertArtists(artists)
     }
+
+    /** Persists an online track so it can be favorited, queued in playlists and counted. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertTrackIfAbsent(track: TrackEntity): Long
+
+    @Query("SELECT tracks.*, s.playCount AS playCount, s.totalListeningMs AS totalListeningMs, s.lastPlayedAt AS lastPlayedAt FROM tracks INNER JOIN track_play_stats s ON s.trackId = tracks.id ORDER BY s.lastPlayedAt DESC")
+    fun observePlayed(): Flow<List<PlayedRow>>
+
+    @Query("SELECT COALESCE(MAX(position), -1) FROM playlist_tracks WHERE playlistId = :playlistId")
+    suspend fun maxPlaylistPosition(playlistId: Long): Int
 
     // Favorites
     @Query("""
@@ -148,15 +158,18 @@ interface CadenceDao {
     @Query("SELECT * FROM track_play_stats WHERE trackId = :trackId LIMIT 1")
     suspend fun getTrackPlayStats(trackId: Long): TrackPlayStatsEntity?
 
-    @Query("""
-        INSERT INTO track_play_stats (trackId, playCount, totalListeningMs, lastPlayedAt)
-        VALUES (:trackId, 1, :listeningMs, :playedAt)
-        ON CONFLICT(trackId) DO UPDATE SET
-            playCount = playCount + 1,
-            totalListeningMs = totalListeningMs + excluded.totalListeningMs,
-            lastPlayedAt = excluded.lastPlayedAt
-    """)
-    suspend fun recordTrackPlay(trackId: Long, listeningMs: Long, playedAt: Long)
+    // Android 8.1-10 ship SQLite older than 3.24, so there is no "ON CONFLICT DO UPDATE".
+    @Query("INSERT OR IGNORE INTO track_play_stats (trackId, playCount, totalListeningMs, lastPlayedAt) VALUES (:trackId, 0, 0, NULL)")
+    suspend fun createPlayStats(trackId: Long)
+
+    @Query("UPDATE track_play_stats SET playCount = playCount + 1, totalListeningMs = totalListeningMs + :listeningMs, lastPlayedAt = :playedAt WHERE trackId = :trackId")
+    suspend fun incrementPlayStats(trackId: Long, listeningMs: Long, playedAt: Long)
+
+    @Transaction
+    suspend fun recordTrackPlay(trackId: Long, listeningMs: Long, playedAt: Long) {
+        createPlayStats(trackId)
+        incrementPlayStats(trackId, listeningMs, playedAt)
+    }
 
     @Query("UPDATE track_play_stats SET totalListeningMs = totalListeningMs + :listeningMs WHERE trackId = :trackId")
     suspend fun addListeningTime(trackId: Long, listeningMs: Long)
@@ -211,4 +224,11 @@ data class TrackFingerprint(val id: Long, val dateAdded: Long)
 data class TrackWithPlayStats(
     @Embedded val track: TrackEntity,
     @Embedded(prefix = "stats_") val stats: TrackPlayStatsEntity
+)
+
+data class PlayedRow(
+    @Embedded val track: TrackEntity,
+    val playCount: Int,
+    val totalListeningMs: Long,
+    val lastPlayedAt: Long?,
 )

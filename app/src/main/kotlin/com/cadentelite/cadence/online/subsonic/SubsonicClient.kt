@@ -159,7 +159,7 @@ class SubsonicClient(
             }
         }
 
-    private fun buildAuthenticatedUrl(
+    internal fun buildAuthenticatedUrl(
         credentials: SubsonicCredentials,
         endpoint: String,
         parameters: List<Pair<String, String>>

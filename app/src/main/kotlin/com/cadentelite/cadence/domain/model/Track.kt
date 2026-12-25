@@ -12,8 +12,11 @@ object TrackSourceIds {
     const val SUBSONIC = "subsonic"
     const val JAMENDO = "jamendo"
     const val PREVIEW = "preview"
+    const val JELLYFIN = "jellyfin"
+    const val YOUTUBE = "youtube"
 }
 
+@kotlinx.serialization.Serializable
 data class Track(
     val id: Long,
     val uri: String,
@@ -29,7 +32,8 @@ data class Track(
     /** Provider identity. Existing constructors continue to represent local tracks. */
     val source: String = TrackSourceIds.LOCAL,
     /** Provider-owned identifier, when the track originates outside the local library. */
-    val externalId: String? = null
+    val externalId: String? = null,
+    val genre: String = "",
 ) {
     /**
      * Stable Media3 identity for this track.
@@ -45,4 +49,16 @@ data class Track(
         } else {
             "$source:${externalId ?: id}"
         }
+}
+
+/** Database key. Online tracks get a stable negative id so they never collide with MediaStore ids. */
+val Track.persistentId: Long
+    get() = if (source == TrackSourceIds.LOCAL) id else -(fnv64(mediaId) and Long.MAX_VALUE) - 1
+
+fun fnv64(text: String): Long {
+    var hash = -3750763034362895579L
+    for (c in text) {
+        hash = (hash xor c.code.toLong()) * 1099511628211L
+    }
+    return hash
 }
