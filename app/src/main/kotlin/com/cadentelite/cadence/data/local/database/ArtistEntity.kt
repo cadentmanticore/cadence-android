@@ -1,0 +1,10 @@
+package com.cadentelite.cadence.data.local.database
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "artists")
+data class ArtistEntity(
+    @PrimaryKey val name: String,
+    val trackCount: Int
+)

@@ -1,23 +1,11 @@
-.env
-.env.*
-!.env.example
-node_modules/
-.next/
-out/
-dist/
-coverage/
-*.log
+*.iml
+.gradle
+/local.properties
+/.idea
 .DS_Store
-
-# Android build files
-.gradle/
-**/build/
-**/.cxx/
-**/local.properties
-*.jks
-*.keystore
-key.properties
-
-# Temporary and private files
-*.tmp
-*.bak
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+/app/build
