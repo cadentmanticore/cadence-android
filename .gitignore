@@ -9,3 +9,15 @@
 .cxx
 local.properties
 /app/build
+
+# local
+node_modules/
+.next/
+next-env.d.ts
+.env
+*.tsbuildinfo
+*.keystore
+*.jks
+artifacts/
+android/**/build/
+android/.gradle/

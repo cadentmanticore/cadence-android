@@ -4,7 +4,8 @@ import { announcements, devices, flags, releases, reports, sessions, syncBlobs, 
 import { audit, consumeTotp, cookie, createSession, Ctx, fail, rateLimit, requireUser, str, User } from "./core";
 import { hashPassword, newToken, newTotpSecret, safeEqual, seal, sha256, verifyPassword } from "./security";
 
-export const ownerEmail = () => (process.env.CADENCE_OWNER_EMAIL || "gloryofvance@gmail.com").trim().toLowerCase();
+/** The owner's address comes only from server configuration; no personal address is built into the source. */
+export const ownerEmail = () => (process.env.CADENCE_OWNER_EMAIL ?? "").trim().toLowerCase();
 export const mailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM && process.env.CADENCE_PUBLIC_URL);
 const publicUrl = (ctx: Ctx) => process.env.CADENCE_PUBLIC_URL || ctx.url.origin;
 
@@ -223,6 +224,7 @@ export async function claimOwner(ctx: Ctx) {
   const [existing] = await db.select().from(users).where(eq(users.role, "owner"));
   if (existing) fail(409, "Ownership has already been claimed");
   const address = ownerEmail();
+  if (!address) fail(503, "Set CADENCE_OWNER_EMAIL on the server first");
   const hash = await hashPassword(password(ctx));
   const [owner] = await db
     .insert(users)

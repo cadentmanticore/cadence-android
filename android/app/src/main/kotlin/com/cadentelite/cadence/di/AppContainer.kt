@@ -129,6 +129,8 @@ class AppContainer(context: Context) {
     val lyrics = LyricsRepository(database.cadenceDao(), LrclibClient(http, dispatchers), sources, dispatchers)
     val player = PlayerConnection(app)
 
+    val resonance by lazy { com.cadentelite.cadence.social.ResonanceSession(this) }
+
     /** Current audio route, set by the playback service. */
     val output = MutableStateFlow("Speaker")
 

@@ -18,7 +18,7 @@ Base `/api/v1`. JSON. Writes need header `x-cadence: 1`. Auth by cookie (web) or
 | `DATABASE_URL` | required |
 | `CADENCE_OWNER_SETUP_TOKEN` | claiming ownership (24+ random characters) |
 | `CADENCE_SECRET_KEY` | encrypting authenticator secrets |
-| `CADENCE_OWNER_EMAIL` | owner address (defaults to the one in the specification) |
+| `CADENCE_OWNER_EMAIL` | owner address; required before ownership can be claimed (no default) |
 | `GITHUB_TOKEN` | writes, logs, artifacts, builds (fine-grained: Contents, Pull requests, Actions, Workflows) |
 | `CADENCE_GITHUB_REPO` | defaults to `cadentmanticore/cadence-android` |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `CADENCE_PUBLIC_URL` | verification and reset email |

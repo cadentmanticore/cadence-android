@@ -29,6 +29,9 @@ private val appearance = listOf(
 
 private val top = listOf(
     Item("Appearance", "Themes, glass, colors, motion", Glyph.Palette, "appearance"),
+    Item("Home Screen", "Reorder, hide and save layouts", Glyph.Home, "homeEditor", "customize drag sections layout"),
+    Item("Music Recognition", "Identify what is playing around you", Glyph.Radio, "recognize", "identify song audd microphone shazam"),
+    Item("Resonance", "Shared listening rooms with friends", Glyph.Share, "resonance", "social collaborate together room chat"),
     Item("Playback & Audio", "EQ, effects, output", Glyph.Equalizer, "playback", "crossfade speed pitch sleep timer replaygain"),
     Item("Sources & Accounts", "Local, online, personal servers", Glyph.Cloud, "sources", "youtube audius jamendo jellyfin subsonic navidrome radio archive deezer itunes provider"),
     Item("Library", "Songs, albums, cleanup", Glyph.Music, "library", "scan folders genres"),

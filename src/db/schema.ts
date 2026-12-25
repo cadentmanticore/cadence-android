@@ -126,3 +126,46 @@ export const rateLimits = pgTable("rate_limits", {
   count: integer("count").notNull().default(0),
   resetAt: at("reset_at").notNull(),
 });
+
+// Resonance: shared listening rooms. Only track metadata and timing are stored, never audio.
+export type Playback = { title: string; artist: string; album: string; durationMs: number; positionMs: number; playing: boolean };
+
+export const rooms = pgTable("rooms", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: text("code").notNull().unique(),
+  hostId: uuid("host_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  playback: jsonb("playback").$type<Playback>(),
+  playbackAt: at("playback_at"),
+  createdAt: at("created_at").notNull().defaultNow(),
+  lastActiveAt: at("last_active_at").notNull().defaultNow(),
+});
+
+const roomRef = () => uuid("room_id").notNull().references(() => rooms.id, { onDelete: "cascade" });
+
+export const roomMembers = pgTable("room_members", {
+  id: serial("id").primaryKey(),
+  roomId: roomRef(),
+  userId: userRef(),
+  name: text("name").notNull(),
+  canControl: boolean("can_control").notNull().default(false),
+  removed: boolean("removed").notNull().default(false),
+  lastSeenAt: at("last_seen_at").notNull().defaultNow(),
+}, (t) => [uniqueIndex("room_member_user").on(t.roomId, t.userId)]);
+
+export const roomEvents = pgTable("room_events", {
+  id: serial("id").primaryKey(),
+  roomId: roomRef(),
+  name: text("name").notNull(),
+  kind: text("kind").notNull(), // message | reaction | system
+  body: text("body").notNull(),
+  createdAt: at("created_at").notNull().defaultNow(),
+}, (t) => [index("room_events_room").on(t.roomId, t.id)]);
+
+export const roomQueue = pgTable("room_queue", {
+  id: serial("id").primaryKey(),
+  roomId: roomRef(),
+  title: text("title").notNull(),
+  artist: text("artist").notNull(),
+  addedBy: text("added_by").notNull(),
+}, (t) => [index("room_queue_room").on(t.roomId)]);

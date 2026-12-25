@@ -19,7 +19,6 @@ provider.jellyfin|Jellyfin|Providers|E|sources|Needs your own server.
 provider.previews|Deezer and iTunes previews|Providers|B|sources|30 second previews only.
 provider.youtube|YouTube Data API search|Providers|E|sources|Search only with your API key; streaming is not permitted.
 lyrics.synced|Synced and plain lyrics|Lyrics|B|lyrics|LRCLIB lookup, offset, tap-to-sync and LRC import.
-lyrics.words|Word-level karaoke|Lyrics|X|lyrics|Sources provide no word timing.
 lyrics.translate|Lyrics translation|Lyrics|N||No licensed translation source is configured.
 audio.eq|Graphic and parametric equalizer|Audio|B|equalizer|DSP math unit tested; audible result not verified.
 audio.profiles|Per-output audio profiles|Audio|B|output|Separate settings per output device.
@@ -80,3 +79,8 @@ appearance.effects|100+ effects and animation presets|Appearance|N||Only motion,
 appearance.icons|10+ icon families|Appearance|P|icons|Four Material icon styles.
 widgets.editor|Widget editor with live preview|Widgets|B|widgets|Covers the 25 widget types; action widgets have no styling options.
 widgets.custom|User-designed widget layouts|Widgets|N||Android RemoteViews limit free-form layouts.
+home.editor|Home layout editor|Customization|B|homeEditor|Drag or accessibility reorder, hide, undo, redo, saved layouts, copy and import.
+lyrics.words|Word-level lyric highlighting|Lyrics|B|lyrics|Only for enhanced LRC files with real word timestamps. LRCLIB results are line level.
+recognize.audd|Music recognition|Discovery|E|recognize|Needs the user's own AudD API token. Records 9 seconds on request.
+social.resonance|Resonance shared listening rooms|Social|E|resonance|Needs accounts on a Cadence server. Syncs metadata and timing; each device plays its own copy.
+web.resonance|Resonance server rooms and permissions|Social|T|account|Room membership, host permissions, chat, queue and privacy checks on the server.

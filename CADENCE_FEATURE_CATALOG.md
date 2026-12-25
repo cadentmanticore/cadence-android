@@ -4,7 +4,7 @@
 
 Target: 5,000+ entries. **Not met.** Entries are generated from the app's registries and serialized settings, plus an explicit capability list (`android/app/src/test/resources/capabilities.tsv`). Full fields (platform, API level, permissions, dependencies, options, default, limitations) are in `src/data/catalog.json` and both Feature Explorers.
 
-**699 entries.** Implemented but not fully tested: 658 · Requires an external service: 6 · Blocked by platform limitations: 2 · Planned: 18 · Partially implemented: 3 · Implemented and tested: 12
+**705 entries.** Implemented but not fully tested: 662 · Requires an external service: 8 · Planned: 18 · Blocked by platform limitations: 1 · Partially implemented: 3 · Implemented and tested: 13
 
 | ID | Name | Status | Testing | Description |
 |---|---|---|---|---|
@@ -626,6 +626,8 @@ Target: 5,000+ entries. **Not met.** Entries are generated from the app's regist
 | `setting.keepScreenOn` | Keep Screen On | Implemented but not fully tested | Logic covered by JVM unit tests; UI not run on a device | Stored configuration value `keepScreenOn`. |
 | `setting.cloudUrl` | Cloud Url | Implemented but not fully tested | Logic covered by JVM unit tests; UI not run on a device | Stored configuration value `cloudUrl`. |
 | `setting.allowDeviceCommands` | Allow Device Commands | Implemented but not fully tested | Logic covered by JVM unit tests; UI not run on a device | Stored configuration value `allowDeviceCommands`. |
+| `setting.home.order` | Home › Order | Implemented but not fully tested | Logic covered by JVM unit tests; UI not run on a device | Stored configuration value `home.order`. |
+| `setting.home.hidden` | Home › Hidden | Implemented but not fully tested | Logic covered by JVM unit tests; UI not run on a device | Stored configuration value `home.hidden`. |
 | `play.local` | Local music playback | Implemented but not fully tested | Compiled; not run on a device | Media3 playback of on-device audio. Reported device-tested in 2.0; not re-run for 3.0. |
 | `play.background` | Background playback and media session | Implemented but not fully tested | Compiled; not run on a device | Foreground media service with lock-screen and headset controls. |
 | `play.queue` | Persistent queue | Implemented but not fully tested | Compiled; not run on a device | Queue editing and restore after restart. |
@@ -646,7 +648,6 @@ Target: 5,000+ entries. **Not met.** Entries are generated from the app's regist
 | `provider.previews` | Deezer and iTunes previews | Implemented but not fully tested | Compiled; not run on a device | 30 second previews only. |
 | `provider.youtube` | YouTube Data API search | Requires an external service | Not applicable | Search only with your API key; streaming is not permitted. |
 | `lyrics.synced` | Synced and plain lyrics | Implemented but not fully tested | Compiled; not run on a device | LRCLIB lookup, offset, tap-to-sync and LRC import. |
-| `lyrics.words` | Word-level karaoke | Blocked by platform limitations | Not applicable | Sources provide no word timing. |
 | `lyrics.translate` | Lyrics translation | Planned | Not applicable | No licensed translation source is configured. |
 | `audio.eq` | Graphic and parametric equalizer | Implemented but not fully tested | Compiled; not run on a device | DSP math unit tested; audible result not verified. |
 | `audio.profiles` | Per-output audio profiles | Implemented but not fully tested | Compiled; not run on a device | Separate settings per output device. |
@@ -707,3 +708,8 @@ Target: 5,000+ entries. **Not met.** Entries are generated from the app's regist
 | `appearance.icons` | 10+ icon families | Partially implemented | Not applicable | Four Material icon styles. |
 | `widgets.editor` | Widget editor with live preview | Implemented but not fully tested | Compiled; not run on a device | Covers the 25 widget types; action widgets have no styling options. |
 | `widgets.custom` | User-designed widget layouts | Planned | Not applicable | Android RemoteViews limit free-form layouts. |
+| `home.editor` | Home layout editor | Implemented but not fully tested | Compiled; not run on a device | Drag or accessibility reorder, hide, undo, redo, saved layouts, copy and import. |
+| `lyrics.words` | Word-level lyric highlighting | Implemented but not fully tested | Compiled; not run on a device | Only for enhanced LRC files with real word timestamps. LRCLIB results are line level. |
+| `recognize.audd` | Music recognition | Requires an external service | Not applicable | Needs the user's own AudD API token. Records 9 seconds on request. |
+| `social.resonance` | Resonance shared listening rooms | Requires an external service | Not applicable | Needs accounts on a Cadence server. Syncs metadata and timing; each device plays its own copy. |
+| `web.resonance` | Resonance server rooms and permissions | Implemented and tested | HTTP integration test (tests/api.test.mjs) | Room membership, host permissions, chat, queue and privacy checks on the server. |

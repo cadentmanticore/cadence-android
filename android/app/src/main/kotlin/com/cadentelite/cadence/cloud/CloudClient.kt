@@ -82,14 +82,14 @@ class CloudClient(private val context: Context, private val app: AppContainer) {
     }
 
     suspend fun backup() {
-        call("PUT", "sync/settings", buildJsonObject { put("data", CadenceJson.encodeToString(Settings.serializer(), app.settings.value.copy(recentSearches = emptyList()))) })
+        call("PUT", "sync/settings", buildJsonObject { put("data", CadenceJson.encodeToString(Settings.serializer(), app.settings.value.copy(recentSearches = emptyList(), recognitions = emptyList()))) })
     }
 
     /** Server settings replace local ones, but never the server address or command consent. */
     suspend fun restore() {
         val raw = call("GET", "sync/settings")["data"]?.jsonPrimitive?.contentOrNull ?: throw IOException("No backup on the server yet")
         val restored = app.settings.decode(raw) ?: throw IOException("Backup could not be read")
-        app.settings.update { restored.copy(cloudUrl = it.cloudUrl, allowDeviceCommands = it.allowDeviceCommands, privacy = it.privacy, recentSearches = it.recentSearches, onboarded = true) }
+        app.settings.update { restored.copy(cloudUrl = it.cloudUrl, allowDeviceCommands = it.allowDeviceCommands, privacy = it.privacy, recentSearches = it.recentSearches, recognitions = it.recognitions, onboarded = true) }
     }
 
     suspend fun pendingCommands(): List<DeviceCommand> =

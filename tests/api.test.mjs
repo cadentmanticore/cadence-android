@@ -57,7 +57,7 @@ test("accounts, devices, sync, owner authorization and audit", async () => {
   assert.equal((await call("owner/claim", { body: { token: "x".repeat(32), password: pass } })).status, 403);
   assert.equal((await call("owner/claim", { body: { token: SETUP, password: pass } })).status, 200);
   assert.equal((await call("owner/claim", { body: { token: SETUP, password: pass } })).status, 409);
-  const boss = { email: "gloryofvance@gmail.com", password: pass };
+  const boss = { email: process.env.CADENCE_OWNER_EMAIL ?? "owner@example.com", password: pass };
   let owner = (await call("auth/login", { body: boss })).cookie;
   assert.equal((await call("owner/overview", { cookie: owner })).status, 403, "MFA is mandatory for the owner");
   const setup = await call("account/mfa/setup", { cookie: owner, body: { password: pass } });
@@ -122,4 +122,52 @@ test("accounts, devices, sync, owner authorization and audit", async () => {
 
   const audit = (await call("owner/audit", { cookie: owner })).data.entries.map((e) => e.action);
   for (const action of ["security.owner_claimed", "owner.user_suspend", "security.mfa_enabled", "account.deleted"]) assert.ok(audit.includes(action), action);
+});
+
+test("resonance rooms: membership, permissions and privacy", async () => {
+  const register = async (email) => {
+    await call("auth/register", { body: { email, password: pass } });
+    const { data } = await call("auth/login", { body: { email, password: pass, client: "android" } });
+    return data.token;
+  };
+  const host = await register("host@example.com");
+  const guest = await register("guest@example.com");
+  const stranger = await register("stranger@example.com");
+
+  assert.equal((await call("rooms", { body: { name: "Room", displayName: "Nobody" } })).status, 401);
+  const { data: room } = await call("rooms", { token: host, body: { name: "Friday", displayName: "Host" } });
+  assert.match(room.code, /^[A-HJ-NP-Z2-9]{8}$/);
+  const state = (token, after = 0) => call(`rooms/state?code=${room.code}&after=${after}`, { token });
+
+  assert.equal((await state(stranger)).status, 404, "non-members cannot read a room");
+  assert.equal((await call("rooms/join", { token: guest, body: { code: room.code.toLowerCase(), displayName: "Guest" } })).status, 200);
+
+  const song = { code: room.code, title: "Song", artist: "Artist", durationMs: 200000, positionMs: 5000, playing: true };
+  assert.equal((await call("rooms/playback", { token: guest, body: song })).status, 403, "guests cannot drive playback");
+  assert.equal((await call("rooms/playback", { token: host, body: song })).status, 200);
+
+  let view = (await state(guest)).data;
+  assert.equal(view.playback.positionMs, 5000);
+  assert.ok(view.playbackAt > 0 && view.serverNow >= view.playbackAt);
+  assert.equal(view.isHost, false);
+  assert.ok(!JSON.stringify(view).includes("@example.com"), "emails must never reach members");
+
+  const me = view.members.find((m) => m.you).id;
+  assert.equal((await call("rooms/member", { token: guest, body: { code: room.code, memberId: me, action: "grant" } })).status, 403, "no self-promotion");
+  assert.equal((await call("rooms/member", { token: host, body: { code: room.code, memberId: me, action: "grant" } })).status, 200);
+  assert.equal((await call("rooms/playback", { token: guest, body: song })).status, 200);
+
+  assert.equal((await call("rooms/say", { token: guest, body: { code: room.code, kind: "message", body: "hello" } })).status, 200);
+  assert.equal((await call("rooms/say", { token: guest, body: { code: room.code, kind: "system", body: "fake" } })).status, 400);
+  assert.equal((await call("rooms/queue", { token: guest, body: { code: room.code, action: "add", title: "Next", artist: "A" } })).status, 200);
+  view = (await state(host)).data;
+  assert.ok(view.events.some((e) => e.body === "hello"));
+  assert.equal(view.queue.length, 1);
+
+  await call("rooms/member", { token: host, body: { code: room.code, memberId: me, action: "remove" } });
+  assert.equal((await state(guest)).status, 404);
+  assert.equal((await call("rooms/join", { token: guest, body: { code: room.code, displayName: "Guest" } })).status, 403, "removed people stay out");
+
+  assert.equal((await call("rooms/leave", { token: host, body: { code: room.code } })).status, 200);
+  assert.equal((await state(host)).status, 404);
 });

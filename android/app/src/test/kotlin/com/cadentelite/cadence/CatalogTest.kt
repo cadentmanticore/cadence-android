@@ -50,7 +50,7 @@ class CatalogTest {
             val child = d.getElementDescriptor(i)
             val id = if (path.isEmpty()) name else "$path.$name"
             // Internal state and legacy fields are not user-facing configuration.
-            if (id in setOf("gestures", "modeBase", "onboarded", "lyricsOffsets", "recentSearches")) continue
+            if (id in setOf("gestures", "modeBase", "onboarded", "lyricsOffsets", "recentSearches", "recognitions", "savedHomeLayouts")) continue
             val v = (value as? JsonObject)?.get(name)
             if (child.kind == StructureKind.CLASS && !child.isNullable) { settings(child, v, id); continue }
             val choices = if (child.kind == SerialKind.ENUM) child.elementNames.toList() else emptyList()

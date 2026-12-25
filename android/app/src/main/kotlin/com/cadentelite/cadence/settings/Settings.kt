@@ -289,7 +289,14 @@ data class Settings(
     val keepScreenOn: Boolean = false,
     val cloudUrl: String = "",
     val allowDeviceCommands: Boolean = false,
+    val home: HomeLayout = HomeLayout(),
+    val savedHomeLayouts: Map<String, HomeLayout> = emptyMap(),
+    /** Newest first. Only title and artist are kept; recorded audio is never stored. */
+    val recognitions: List<Recognized> = emptyList(),
 )
+
+@Serializable
+data class Recognized(val title: String, val artist: String, val album: String = "", val link: String = "", val at: Long = 0)
 
 val CadenceJson = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
 

@@ -1,6 +1,5 @@
 package com.cadentelite.cadence.ui.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,15 +21,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cadentelite.cadence.domain.model.Track
 import com.cadentelite.cadence.intelligence.SmartMusic
+import com.cadentelite.cadence.settings.HomeSection
 import com.cadentelite.cadence.ui.*
 import java.util.Calendar
 import kotlinx.coroutines.delay
@@ -65,17 +61,6 @@ fun SectionHeader(title: String, action: String? = null, onAction: () -> Unit = 
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         T(title, Size.HEADING, Modifier.weight(1f), weight = 700)
         if (action != null) T("$action  ›", Size.LABEL, Modifier.tap(action, onClick = onAction).padding(8.dp), weight = 600)
-    }
-}
-
-@Composable
-private fun Crescent(modifier: Modifier) {
-    val color = LocalUi.current.text
-    Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        val r = size.minDimension / 2
-        drawCircle(color, r)
-        drawCircle(Color.Transparent, r * 0.82f, Offset(r * 1.45f, r * 0.72f), blendMode = BlendMode.Clear)
-        drawCircle(color, r * 0.13f, Offset(r * 1.62f, r * 0.42f))
     }
 }
 
@@ -153,7 +138,7 @@ fun HomeScreen() {
     Page("", back = false) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Crescent(Modifier.size(26.dp))
+                CadenceMark(Modifier.size(26.dp))
                 Spacer(Modifier.width(10.dp))
                 T("Cadence", Size.HEADING, Modifier.weight(1f), weight = 500)
                 CircleButton(Glyph.Search, "Search") { nav.go("search") }
@@ -163,45 +148,56 @@ fun HomeScreen() {
             T(greeting, Size.DISPLAY, Modifier.padding(top = 6.dp))
             T("Let the music flow… ♫", Size.LABEL, color = ui.muted, weight = 600)
         }
-        item { NowPlayingCard() }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    Triple(Glyph.Heart, "Favorites", "favorites"), Triple(Glyph.Playlist, "Playlists", "playlists"),
-                    Triple(Glyph.History, "History", "history"), Triple(Glyph.Download, "Downloads", "downloads"),
-                ).forEach { (glyph, label, type) ->
-                    Column(
-                        Modifier.weight(1f).glass(Kind.CHIP, 0.9f).tap(label) { nav.collection(type, "") }.padding(vertical = 9.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Ic(glyph, null)
-                        T(label, Size.CAPTION, lines = 1, weight = 600)
-                    }
-                }
-            }
-        }
-        if (recent.isNotEmpty()) {
-            item {
-                SectionHeader(if (played.isEmpty()) "Recently Added" else "Recently Played", "See All") { nav.collection(if (played.isEmpty()) "added" else "history", "") }
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    itemsIndexed(recent) { i, track ->
-                        val width = ui.s.geometry.cardWidth
-                        Column(Modifier.width(width.dp).tap(track.title, { nav.menu = track }) { app.player.play(recent, i) }) {
-                            Artwork(track, Modifier.size(width.dp, (width / ui.s.geometry.cardAspect).dp), pixels = 320)
-                            T(track.title, Size.CAPTION, lines = 1, weight = 700)
-                            T(track.artist, Size.CAPTION, lines = 1, color = ui.muted)
+        ui.s.home.visible.forEach { section ->
+            when (section) {
+                HomeSection.NOW_PLAYING -> item(key = "now") { NowPlayingCard() }
+                HomeSection.SHORTCUTS -> item(key = "shortcuts") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            Triple(Glyph.Heart, "Favorites", "favorites"), Triple(Glyph.Playlist, "Playlists", "playlists"),
+                            Triple(Glyph.History, "History", "history"), Triple(Glyph.Download, "Downloads", "downloads"),
+                        ).forEach { (glyph, label, type) ->
+                            Column(
+                                Modifier.weight(1f).glass(Kind.CHIP, 0.9f).tap(label) { nav.collection(type, "") }.padding(vertical = 9.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Ic(glyph, null)
+                                T(label, Size.CAPTION, lines = 1, weight = 600)
+                            }
                         }
                     }
                 }
+                HomeSection.RECENT -> if (recent.isNotEmpty()) item(key = "recent") {
+                    SectionHeader(if (played.isEmpty()) "Recently Added" else "Recently Played", "See All") { nav.collection(if (played.isEmpty()) "added" else "history", "") }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        itemsIndexed(recent) { i, track ->
+                            val width = ui.s.geometry.cardWidth
+                            Column(Modifier.width(width.dp).tap(track.title, { nav.menu = track }) { app.player.play(recent, i) }) {
+                                Artwork(track, Modifier.size(width.dp, (width / ui.s.geometry.cardAspect).dp), pixels = 320)
+                                T(track.title, Size.CAPTION, lines = 1, weight = 700)
+                                T(track.artist, Size.CAPTION, lines = 1, color = ui.muted)
+                            }
+                        }
+                    }
+                }
+                HomeSection.PICKED -> if (discover.isNotEmpty()) {
+                    item(key = "picked") { SectionHeader("Picked for you", "Play all") { app.player.play(discover) } }
+                    tracks(discover.take(5), "discover") { app.player.play(discover, it) }
+                }
+                HomeSection.FAVORITES -> if (favorites.isNotEmpty()) {
+                    item(key = "favorites") { SectionHeader("Favorites", "See All") { nav.collection("favorites", "") } }
+                    tracks(favorites.take(5), "home-fav") { app.player.play(favorites, it) }
+                }
             }
-        }
-        if (discover.isNotEmpty()) {
-            item { SectionHeader("Picked for you", "Play all") { app.player.play(discover) } }
-            tracks(discover.take(5), "discover") { app.player.play(discover, it) }
         }
         if (library.isEmpty()) {
             item {
                 EmptyState(Glyph.Music, "No local music found", "Add audio files to this device, grant access, or enable an online source.", "Choose sources") { nav.go("sources") }
+            }
+        }
+        item(key = "edit") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Chip("Customize Home", false, glyph = Glyph.Edit) { nav.go("homeEditor") }
             }
         }
     }

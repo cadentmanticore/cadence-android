@@ -153,7 +153,8 @@ private fun Shell(controller: NavHostController, route: MutableState<String?>) {
             Backdrop(
                 now.track,
                 // Queue and lyrics always use light-on-dark; only the player has a theme-colored variant.
-                immersive = immersive && (current != "player" || (ui.s.player.layout != com.cadentelite.cadence.settings.PlayerLayout.MINIMAL && ui.s.scope.player)),
+                // The empty Player is an ordinary themed page, so it must keep the themed backdrop.
+                immersive = immersive && (current != "player" || (now.track != null && ui.s.player.layout != com.cadentelite.cadence.settings.PlayerLayout.MINIMAL && ui.s.scope.player)),
             )
             NavHost(
                 controller, startDestination = "home",
@@ -163,6 +164,9 @@ private fun Shell(controller: NavHostController, route: MutableState<String?>) {
                 popExitTransition = { if (!transitions) ExitTransition.None else fadeOut(androidx.compose.animation.core.tween(duration / 2)) + slideOutVertically(androidx.compose.animation.core.tween(duration)) { (it * 0.06f).toInt() } },
             ) {
                 composable("home") { HomeScreen() }
+                composable("homeEditor") { HomeEditorScreen() }
+                composable("recognize") { RecognizeScreen() }
+                composable("resonance") { ResonanceScreen() }
                 composable("search") { SearchScreen() }
                 composable("library") { LibraryScreen() }
                 composable("settings") { SettingsScreen() }

@@ -5,6 +5,7 @@ import * as account from "@/server/account";
 import { authenticate, Ctx, HttpError } from "@/server/core";
 import * as github from "@/server/github";
 import * as owner from "@/server/owner";
+import * as resonance from "@/server/resonance";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,14 @@ const routes: Record<string, Handler> = {
   "POST devices/commands/result": account.commandResult,
   "GET sync/settings": account.getSync,
   "PUT sync/settings": account.putSync,
+  "POST rooms": resonance.createRoom,
+  "POST rooms/join": resonance.joinRoom,
+  "GET rooms/state": resonance.roomState,
+  "POST rooms/playback": resonance.setPlayback,
+  "POST rooms/say": resonance.say,
+  "POST rooms/queue": resonance.editQueue,
+  "POST rooms/member": resonance.manageMember,
+  "POST rooms/leave": resonance.leaveRoom,
   "GET owner/overview": owner.overview,
   "GET owner/users": owner.listUsers,
   "POST owner/users": owner.userAction,

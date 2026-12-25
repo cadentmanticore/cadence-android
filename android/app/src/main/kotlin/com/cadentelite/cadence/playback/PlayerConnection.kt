@@ -106,6 +106,7 @@ class PlayerConnection(context: Context) {
         }
     }
 
+    fun pause() = run { it.pause() }
     fun next() = run { it.seekToNext() }
     fun previous() = run { it.seekToPrevious() }
     fun seek(ms: Long) = run { it.seekTo(ms) }

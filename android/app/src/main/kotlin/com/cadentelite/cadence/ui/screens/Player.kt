@@ -421,8 +421,28 @@ fun LyricsScreen() {
                             else -> 0.4f
                         }
                         val tap = Modifier.tap("Seek to line") { app.player.seek((l.timeMs - offset).coerceAtLeast(0)) }
-                        if (style.layout == LyricsLayout.KARAOKE && i == active) {
-                            // Line-level sweep between this timestamp and the next; sources give no word timing.
+                        if (i == active && l.words.isNotEmpty()) {
+                            // Real word timing from an enhanced LRC file; nothing is interpolated.
+                            val sung = Lrc.activeWord(l, position)
+                            val text = androidx.compose.ui.text.buildAnnotatedString {
+                                append(l.text)
+                                addStyle(androidx.compose.ui.text.SpanStyle(color = OnFeature.copy(0.35f)), 0, l.text.length)
+                                if (sung >= 0) {
+                                    addStyle(androidx.compose.ui.text.SpanStyle(color = OnFeature), 0, l.words[sung].end)
+                                    addStyle(
+                                        androidx.compose.ui.text.SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                                        l.words[sung].start, l.words[sung].end,
+                                    )
+                                }
+                            }
+                            androidx.compose.material3.Text(
+                                text, tap.fillMaxWidth().padding(vertical = 8.dp), textAlign = align, fontFamily = ui.family,
+                                fontSize = androidx.compose.ui.unit.TextUnit(style.size * 1.12f, androidx.compose.ui.unit.TextUnitType.Sp),
+                                lineHeight = androidx.compose.ui.unit.TextUnit(style.size * 1.12f * 1.3f * ui.s.typo.lineSpacing, androidx.compose.ui.unit.TextUnitType.Sp),
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            )
+                        } else if (style.layout == LyricsLayout.KARAOKE && i == active) {
+                            // Line-level sweep between this timestamp and the next for sources without word timing.
                             val end = lines.getOrNull(i + 1)?.timeMs ?: (l.timeMs + 4000)
                             val fraction = ((position - l.timeMs).toFloat() / (end - l.timeMs).coerceAtLeast(1)).coerceIn(0f, 1f)
                             Box(tap) {

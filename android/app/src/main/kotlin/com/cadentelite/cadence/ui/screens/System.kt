@@ -194,7 +194,7 @@ fun PrivacyScreen() {
         }
         item { Row2("Clear listening history", null, leading = { IconTile(Glyph.History, 34) }, onClick = { scope.launchIO { app.listeningHistoryRepository.clearHistory() }; app.message.value = "History cleared" }) }
         item { Row2("Delete all Cadence data", "History, favorites, playlists, downloads, accounts and settings. Music files are not touched.", leading = { IconTile(Glyph.Delete, 34) }, onClick = { confirm = true }) }
-        item { T("Cadence has no analytics, ads or accounts of its own. Server secrets are encrypted with AES-GCM under Android Keystore keys. The music library database and settings are protected by Android's app sandbox but are not separately encrypted.", Size.CAPTION, color = ui.muted) }
+        item { T("Cadence has no analytics, ads or accounts of its own. Server secrets are encrypted with AES-GCM under Android Keystore keys. Music recognition uploads a short clip to AudD only when you tap Listen. Resonance shares titles, timing and chat with the room, never audio. The music library database and settings are protected by Android's app sandbox but are not separately encrypted.", Size.CAPTION, color = ui.muted) }
     }
     if (confirm) ChooseDialog(
         "Delete all data? Cadence will close.",
@@ -310,7 +310,7 @@ fun AboutScreen() {
             }
         }
         item { Row2("Built with", "Kotlin, Jetpack Compose, Media3, Room, DataStore, WorkManager, OkHttp, Haze") }
-        item { Row2("Data providers", "LRCLIB, MusicBrainz, Cover Art Archive, Audius, Internet Archive, Radio Browser, Jamendo, Deezer, iTunes, YouTube Data API") }
+        item { Row2("Data providers", "LRCLIB, MusicBrainz, Cover Art Archive, Audius, Internet Archive, Radio Browser, Jamendo, Deezer, iTunes, YouTube Data API, AudD (music recognition)") }
         item { Row2("Source code", "github.com/cadentmanticore/cadence-android", onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/cadentmanticore/cadence-android"))) }) }
         item { T("Trademarks belong to their owners. Cadence is not affiliated with any provider.", Size.CAPTION, color = ui.muted) }
     }
