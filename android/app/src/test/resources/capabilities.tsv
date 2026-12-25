@@ -1,0 +1,82 @@
+# id|name|category|status(T,B,P,N,X,E)|route|description or limitation
+play.local|Local music playback|Playback|B|library|Media3 playback of on-device audio. Reported device-tested in 2.0; not re-run for 3.0.
+play.background|Background playback and media session|Playback|B|player|Foreground media service with lock-screen and headset controls.
+play.queue|Persistent queue|Playback|B|queue|Queue editing and restore after restart.
+play.crossfade|Crossfade and gapless|Playback|B|playback|Overlapping crossfade; audible result not verified.
+play.sleep|Sleep timer|Playback|B|player|Timed or end-of-track pause.
+lib.scan|Local library scan|Library|B|library|Songs, albums, artists, folders and genres from MediaStore.
+lib.playlists|Playlists and favorites|Library|B|library|Create, edit and play playlists.
+lib.cleanup|Metadata cleanup and duplicates|Library|B|cleanup|Non-destructive tag fixes.
+search.local|Natural-language local search|Search|B|search|Rule-based query parsing covered by unit tests; no AI service.
+search.online|Multi-provider search|Search|B|search|Searches enabled providers.
+search.settings|Settings entry in Search header|Search|B|search|Gear button in the Search title bar.
+provider.radio|Radio Browser|Providers|B|sources|Not tested against the live service.
+provider.archive|Internet Archive|Providers|B|sources|Not tested against the live service.
+provider.audius|Audius|Providers|B|sources|Not tested against the live service.
+provider.jamendo|Jamendo|Providers|E|sources|Needs your Jamendo client ID.
+provider.subsonic|Subsonic and Navidrome|Providers|E|sources|Needs your own server.
+provider.jellyfin|Jellyfin|Providers|E|sources|Needs your own server.
+provider.previews|Deezer and iTunes previews|Providers|B|sources|30 second previews only.
+provider.youtube|YouTube Data API search|Providers|E|sources|Search only with your API key; streaming is not permitted.
+lyrics.synced|Synced and plain lyrics|Lyrics|B|lyrics|LRCLIB lookup, offset, tap-to-sync and LRC import.
+lyrics.words|Word-level karaoke|Lyrics|X|lyrics|Sources provide no word timing.
+lyrics.translate|Lyrics translation|Lyrics|N||No licensed translation source is configured.
+audio.eq|Graphic and parametric equalizer|Audio|B|equalizer|DSP math unit tested; audible result not verified.
+audio.profiles|Per-output audio profiles|Audio|B|output|Separate settings per output device.
+audio.spatial|Spatial audio|Audio|N||Depends on device support.
+appearance.studio|Appearance studios|Appearance|B|appearance|Glass, background, motion, typography, geometry, icons and player editors.
+appearance.image|Custom background image|Appearance|B|background|Any image chosen from the device.
+system.notification|Media notification|System|B|notifications|Android controls the layout.
+system.ambient|Ambient view and screen saver|System|B|ambient|Cannot replace the system Always-On Display.
+system.aod|Replace system Always-On Display|System|X||Android offers no API for third-party apps.
+system.auto|Android Auto browse and search|System|B||Not tested with a head unit.
+system.wear|Wear OS app|Platforms|N||No watch module yet.
+system.tv|Android TV interface|Platforms|N||No leanback UI yet.
+system.ios|iOS and iPadOS app|Platforms|N||Requires a separate native client.
+system.desktop|Desktop app|Platforms|N||Only the web control center exists.
+system.tablet|Tablet and foldable layouts|Platforms|P||Phone layout stretches; no dedicated two-pane design.
+system.keyboard|Keyboard shortcuts|System|N||Media keys work through the media session.
+ai.recommend|Smart mixes from local history|Intelligence|B|home|On-device rules; nothing is uploaded.
+ai.assistant|AI music assistant|Intelligence|N||No model or provider selected.
+recognition.music|Music recognition|Intelligence|E||Needs a licensed recognition service; none is configured, so no button is shown.
+together.listen|Listen Together|Social|N||No session server or client yet.
+social.share|Share track details|Social|B|player|Android share sheet.
+offline.downloads|Offline downloads|Library|B||Own servers and Internet Archive only.
+security.lock|App lock and screenshot block|Security|B|privacy|Biometric or device credential.
+security.keystore|Keystore-encrypted secrets|Security|B||AES-256-GCM, non-exportable key.
+security.backup|Local backup and restore|Security|B|backup|Export and import file.
+cloud.account|Account sign-in from the app|Account|B|account|Needs your Cadence server address.
+cloud.sync|Settings backup to your server|Account|B|account|Settings only, not audio files or playlists.
+cloud.devices|Device registration and approved requests|Device management|B|account|Fixed command list; every request needs approval.
+cloud.playlists|Playlist and library sync|Account|N||Only settings sync today.
+access.scale|Scalable text and reduced motion|Accessibility|B|typography|Not audited with TalkBack.
+access.strings|Localisation|Accessibility|N||Strings are English and mostly hardcoded.
+help.feedback|In-app help and feedback|System|N||Not built.
+web.auth|Registration, sign-in and sign-out|Account|T|/account|scrypt password hashes, hashed session tokens, rate limiting.
+web.mfa|Authenticator (TOTP) multi-factor|Security|T|/account|Required for the owner.
+web.reset|Password reset and email verification|Account|E|/account|Needs RESEND_API_KEY, EMAIL_FROM and CADENCE_PUBLIC_URL to send mail; owner can issue reset links.
+web.delete|Account deletion and data export|Account|T|/account|Self-service.
+web.sessions|Session list and revocation|Security|T|/account|Self-service and owner.
+web.owner|Server-enforced single owner|Owner Headquarters|T|/hq|One-time claim protected by a server secret.
+web.overview|Owner overview|Owner Headquarters|T|/hq|Live counts and service health.
+web.users|User management|Owner Headquarters|T|/hq|Suspend, restore, revoke, reset link.
+web.devices|Device inventory and requests|Device management|T|/hq|Allowlisted requests only.
+web.flags|Feature flags and maintenance mode|Owner Headquarters|T|/hq|Maintenance mode blocks non-owner writes.
+web.announce|Service announcements|Owner Headquarters|T|/hq|Public read endpoint.
+web.releases|Release records, channels and checksums|Releases|T|/hq|Publishing records metadata; it does not push binaries to phones.
+web.audit|Audit log|Security|T|/hq|Every privileged action.
+web.files|Repository file management|Developer Studio|B|/hq|GitHub API; writing needs GITHUB_TOKEN.
+web.editor|Code editor with find and replace|Developer Studio|B|/hq|Kotlin and Gradle highlighting.
+web.git|Branches, commits, diffs and pull requests|Developer Studio|B|/hq|No force-push operation exists.
+web.build|Cloud builds through GitHub Actions|Build Center|B|/hq|Start, list, read logs and download artifacts.
+web.terminal|Interactive terminal|Developer Studio|N||Would need an isolated build worker.
+web.adb|ADB over USB or wireless from the browser|Device management|N||Use tools/cadence-adb.sh on a computer or Termux.
+web.rollout|Staged rollouts and in-app updates|Releases|N||Needs a signing key and an update channel.
+web.infra|Database backup and restore from the console|Owner Headquarters|N||Use scripts/backup.sh on the server.
+web.monitor|Alerting and crash aggregation|Owner Headquarters|P|/hq|Diagnostics are listed per device; no alerts are sent.
+appearance.themeio|Theme export, import and duplicate|Appearance|B|themes|Preview, edit a copy, export and import themes.
+help.report|Send a problem report (web)|System|B|/account|Stored for the owner to resolve.
+appearance.effects|100+ effects and animation presets|Appearance|N||Only motion, glass and transition settings exist.
+appearance.icons|10+ icon families|Appearance|P|icons|Four Material icon styles.
+widgets.editor|Widget editor with live preview|Widgets|B|widgets|Covers the 25 widget types; action widgets have no styling options.
+widgets.custom|User-designed widget layouts|Widgets|N||Android RemoteViews limit free-form layouts.

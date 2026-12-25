@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root { --ink: #0d0e15; --muted: #4a4d60; }
+
+body {
+  min-height: 100dvh;
+  color: var(--ink);
+  background:
+    radial-gradient(90% 60% at 10% 0%, #f4f5fb 0%, transparent 60%),
+    radial-gradient(70% 50% at 100% 30%, #b9bcd6 0%, transparent 70%),
+    linear-gradient(170deg, #dcdeea, #a9adc6 60%, #e4e5ef);
+  background-attachment: fixed;
+  overflow-wrap: anywhere;
+}
+
+@layer components {
+  .glass {
+    background: rgb(255 255 255 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgb(30 32 60 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.8);
+    backdrop-filter: blur(22px) saturate(1.3);
+  }
+  .ink { background: linear-gradient(150deg, #1c1e2b, #07080d); color: #f5f6fc; border-radius: 22px; box-shadow: 0 14px 34px rgb(10 11 25 / 0.3); }
+  .btn { min-height: 40px; border-radius: 999px; padding: 0.45rem 1rem; font-size: 0.875rem; font-weight: 600; background: rgb(255 255 255 / 0.7); border: 1px solid rgb(255 255 255 / 0.9); transition: transform 0.15s, background 0.15s; cursor: pointer; }
+  .btn:hover { background: #fff; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn-ink { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn-ink:hover { background: #262838; }
+  .btn-danger { color: #9f1239; }
+  .input { width: 100%; min-height: 42px; border-radius: 14px; padding: 0.5rem 0.85rem; background: rgb(255 255 255 / 0.8); border: 1px solid rgb(13 14 21 / 0.12); font-size: 16px; }
+  .row { border-radius: 16px; background: rgb(255 255 255 / 0.55); padding: 0.7rem 0.85rem; }
+  .muted { color: var(--muted); }
+  .tag { display: inline-block; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.72rem; font-weight: 600; background: rgb(13 14 21 / 0.08); }
+}
+
+:focus-visible { outline: 2px solid #3b3fa8; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #eef0f6; backdrop-filter: none; } }
